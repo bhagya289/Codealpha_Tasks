@@ -1,0 +1,26 @@
+<div class="card-custom p-3 mb-4">
+  <div class="d-flex align-items-center gap-3 overflow-x-auto pb-1" style="scrollbar-width: none;">
+    <!-- Add Story Circle -->
+    <div class="text-center flex-shrink-0" style="width: 72px;">
+      <a href="{% url 'stories:create_story' %}" class="text-decoration-none d-inline-block position-relative">
+        <div class="story-circle viewed">
+          <img src="{{ user.profile.avatar_url }}" alt="">
+        </div>
+        <span class="position-absolute bottom-0 end-0 bg-primary text-white rounded-circle d-flex align-items-center justify-content-center border border-2 border-white" style="width: 22px; height: 22px; font-size: 12px;">+</span>
+      </a>
+      <div class="text-muted extra-small mt-1 text-truncate">Your Story</div>
+    </div>
+
+    <!-- Active Stories List -->
+    {% for u_story in active_stories_grouped %}
+      <div class="text-center flex-shrink-0" style="width: 72px;">
+        <div class="story-circle {% if u_story.stories.0.is_viewed %}viewed{% endif %}" data-username="{{ u_story.username }}">
+          <img src="{{ u_story.avatar_url }}" alt="">
+        </div>
+        <div class="text-body extra-small fw-semibold mt-1 text-truncate">@{{ u_story.username }}</div>
+      </div>
+    {% empty %}
+      <div class="text-muted small py-2">No active 24h stories. Click <strong>+</strong> to post one!</div>
+    {% endfor %}
+  </div>
+</div>

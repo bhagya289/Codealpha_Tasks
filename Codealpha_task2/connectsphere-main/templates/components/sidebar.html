@@ -1,0 +1,62 @@
+<div class="card-custom p-3 sticky-top" style="top: 80px; z-index: 100;">
+  <!-- User Brief -->
+  <div class="d-flex align-items-center gap-3 mb-3 pb-3 border-bottom">
+    <div class="position-relative">
+      <img src="{{ user.profile.avatar_url }}" class="avatar-img" alt="">
+      <span class="online-badge"></span>
+    </div>
+    <div class="overflow-hidden">
+      <h6 class="fw-bold text-body mb-0 text-truncate">{{ user.full_name|default:user.username }}</h6>
+      <span class="text-muted small">@{{ user.username }}</span>
+    </div>
+  </div>
+
+  <!-- Navigation Menu List -->
+  <div class="nav flex-column nav-pills gap-1">
+    <a href="{% url 'core:feed' %}" class="nav-link d-flex align-items-center gap-3 py-2.5 px-3 rounded-3 text-body {% if request.resolver_match.url_name == 'feed' %}active bg-primary text-white{% endif %}">
+      <i class="bi bi-newspaper fs-5"></i>
+      <span class="fw-medium">Home Feed</span>
+    </a>
+
+    <a href="{% url 'profiles:profile_detail' username=user.username %}" class="nav-link d-flex align-items-center gap-3 py-2.5 px-3 rounded-3 text-body">
+      <i class="bi bi-person-circle fs-5"></i>
+      <span class="fw-medium">My Profile</span>
+    </a>
+
+    <a href="{% url 'chat:inbox' %}" class="nav-link d-flex align-items-center gap-3 py-2.5 px-3 rounded-3 text-body">
+      <i class="bi bi-chat-left-text fs-5"></i>
+      <span class="fw-medium">Direct Messages</span>
+    </a>
+
+    <a href="{% url 'stories:create_story' %}" class="nav-link d-flex align-items-center gap-3 py-2.5 px-3 rounded-3 text-body">
+      <i class="bi bi-plus-circle-dotted fs-5 text-accent"></i>
+      <span class="fw-medium">Add Story</span>
+    </a>
+
+    <a href="{% url 'core:saved_posts' %}" class="nav-link d-flex align-items-center gap-3 py-2.5 px-3 rounded-3 text-body">
+      <i class="bi bi-bookmark fs-5"></i>
+      <span class="fw-medium">Saved Collection</span>
+    </a>
+
+    <a href="{% url 'notifications:list' %}" class="nav-link d-flex align-items-center gap-3 py-2.5 px-3 rounded-3 text-body">
+      <i class="bi bi-bell fs-5"></i>
+      <span class="fw-medium">Notifications</span>
+      {% if unread_notifications_count > 0 %}
+        <span class="badge bg-danger ms-auto rounded-pill">{{ unread_notifications_count }}</span>
+      {% endif %}
+    </a>
+
+    {% if user.is_staff %}
+      <hr class="my-2">
+      <a href="{% url 'core:dashboard' %}" class="nav-link d-flex align-items-center gap-3 py-2.5 px-3 rounded-3 text-warning fw-bold">
+        <i class="bi bi-speedometer2 fs-5"></i>
+        <span>Moderation Panel</span>
+      </a>
+    {% endif %}
+  </div>
+
+  <!-- Create Post Action Button -->
+  <button class="btn btn-primary w-100 rounded-pill py-2.5 mt-3 font-weight-bold shadow-sm" data-bs-toggle="modal" data-bs-target="#createPostModal">
+    <i class="bi bi-pencil-square me-2"></i> Create Post
+  </button>
+</div>

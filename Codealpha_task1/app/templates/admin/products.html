@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Manage Products - Admin{% endblock %}
+{% block content %}
+<div class="admin-content p-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0">Manage Products</h2>
+    <a href="{{ url_for('admin.add_product') }}" class="btn btn-warning"><i class="bi bi-plus-lg me-1"></i>Add Product</a>
+  </div>
+
+  <div class="card">
+    <div class="card-body">
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead><tr><th>Image</th><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody>
+            {% for p in products %}
+              <tr>
+                <td><img src="{{ p.main_image }}" class="admin-thumb" alt=""></td>
+                <td><strong>{{ p.name }}</strong><br><small class="text-muted">{{ p.brand }}</small></td>
+                <td>{{ p.category.name }}</td>
+                <td>Rs. {{ "%.0f"|format(p.final_price) }}</td>
+                <td><span class="badge bg-{{ 'danger' if p.stock == 0 else 'success' if p.stock > 10 else 'warning' }}">{{ p.stock }}</span></td>
+                <td>
+                  {% if p.is_featured %}<span class="badge bg-info">Featured</span>{% endif %}
+                  {% if p.is_bestseller %}<span class="badge bg-primary">Bestseller</span>{% endif %}
+                  {% if p.is_new_arrival %}<span class="badge bg-success">New</span>{% endif %}
+                  {% if p.is_trending %}<span class="badge bg-danger">Trending</span>{% endif %}
+                </td>
+                <td>
+                  <a href="{{ url_for('admin.edit_product', product_id=p.id) }}" class="btn btn-sm btn-outline-dark"><i class="bi bi-pencil"></i></a>
+                  <form method="POST" action="{{ url_for('admin.delete_product', product_id=p.id) }}" class="d-inline" onsubmit="return confirm('Delete this product?')">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if pagination.pages > 1 %}
+        <nav><ul class="pagination justify-content-center">
+          {% for p in range(1, pagination.pages + 1) %}
+            <li class="page-item {% if p == pagination.page %}active{% endif %}"><a class="page-link" href="?page={{ p }}">{{ p }}</a></li>
+          {% endfor %}
+        </ul></nav>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

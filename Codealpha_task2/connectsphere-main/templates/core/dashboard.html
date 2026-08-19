@@ -1,0 +1,193 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Moderation Dashboard - ConnectSphere{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-12">
+    <div class="card-custom p-4 mb-4 bg-gradient">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <h3 class="fw-bold text-body mb-1"><i class="bi bi-speedometer2 text-warning me-2"></i> Admin Moderation & Analytics</h3>
+          <p class="text-secondary small mb-0">Platform overview, content moderation queue, and user management.</p>
+        </div>
+        <span class="badge bg-warning text-dark px-3 py-2 fs-6 rounded-pill">Staff Panel</span>
+      </div>
+    </div>
+
+    <!-- Analytics Cards Row -->
+    <div class="row g-3 mb-4">
+      <div class="col-md-3">
+        <div class="card-custom p-3 text-center">
+          <div class="text-muted extra-small text-uppercase fw-bold mb-1">Total Registered Users</div>
+          <h2 class="fw-bold text-primary mb-0">{{ total_users }}</h2>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card-custom p-3 text-center">
+          <div class="text-muted extra-small text-uppercase fw-bold mb-1">Total Published Posts</div>
+          <h2 class="fw-bold text-success mb-0">{{ total_posts }}</h2>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card-custom p-3 text-center">
+          <div class="text-muted extra-small text-uppercase fw-bold mb-1">Total Comments</div>
+          <h2 class="fw-bold text-info mb-0">{{ total_comments }}</h2>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card-custom p-3 text-center">
+          <div class="text-muted extra-small text-uppercase fw-bold mb-1">Total Reactions</div>
+          <h2 class="fw-bold text-danger mb-0">{{ total_reactions }}</h2>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reports Queue Table -->
+    <div class="card-custom p-4 mb-4">
+      <h5 class="fw-bold text-body mb-3"><i class="bi bi-flag-fill text-danger me-2"></i> Content Moderation Queue</h5>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>Reporter</th>
+              <th>Target Content</th>
+              <th>Reason</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for report in reports %}
+              <tr id="report-row-{{ report.id }}">
+                <td>@{{ report.reporter.username }}</td>
+                <td>
+                  {% if report.post %}
+                    <a href="{% url 'posts:post_detail' pk=report.post.id %}" target="_blank">Post #{{ report.post.id }}</a>
+                  {% elif report.comment %}
+                    Comment #{{ report.comment.id }}
+                  {% endif %}
+                </td>
+                <td class="small">{{ report.reason }}</td>
+                <td>
+                  <span class="badge {% if report.status == 'pending' %}bg-warning text-dark{% else %}bg-secondary{% endif %} rounded-pill">
+                    {{ report.status|capfirst }}
+                  </span>
+                </td>
+                <td>
+                  <button class="btn btn-sm btn-outline-danger resolve-report-btn me-1" data-report-id="{{ report.id }}" data-action="delete_content">Delete Content</button>
+                  <button class="btn btn-sm btn-outline-secondary resolve-report-btn" data-report-id="{{ report.id }}" data-action="dismiss">Dismiss</button>
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="5" class="text-center text-muted py-3">No pending content reports.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- User Management Table -->
+    <div class="card-custom p-4">
+      <h5 class="fw-bold text-body mb-3"><i class="bi bi-people-fill text-primary me-2"></i> User Accounts Moderation</h5>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>User</th>
+              <th>Email</th>
+              <th>Joined Date</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for u in users_list %}
+              <tr>
+                <td class="d-flex align-items-center gap-2">
+                  <img src="{{ u.profile.avatar_url }}" class="avatar-sm rounded-circle" alt="">
+                  <div>
+                    <div class="fw-bold text-body">@{{ u.username }}</div>
+                    <div class="text-muted extra-small">{{ u.full_name }}</div>
+                  </div>
+                </td>
+                <td class="small">{{ u.email }}</td>
+                <td class="small">{{ u.date_joined|date:"M d, Y" }}</td>
+                <td>
+                  <span id="user-status-badge-{{ u.id }}" class="badge {% if u.is_active %}bg-success{% else %}bg-danger{% endif %} rounded-pill">
+                    {% if u.is_active %}Active{% else %}Banned{% endif %}
+                  </span>
+                </td>
+                <td>
+                  {% if not u.is_superuser %}
+                    <button class="btn btn-sm {% if u.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %} toggle-ban-btn" data-user-id="{{ u.id }}">
+                      {% if u.is_active %}Ban User{% else %}Unban User{% endif %}
+                    </button>
+                  {% else %}
+                    <span class="badge bg-secondary">Superuser</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  // Ban / Unban Toggle
+  document.querySelectorAll('.toggle-ban-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const userId = btn.dataset.userId;
+      fetch(`/dashboard/user/${userId}/ban/`, {
+        method: 'POST',
+        headers: { 'X-Requested-With': 'XMLHttpRequest', 'X-CSRFToken': getCSRFToken() }
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.status === 'success') {
+          const badge = document.getElementById(`user-status-badge-${userId}`);
+          if (data.is_active) {
+            badge.className = 'badge bg-success rounded-pill';
+            badge.innerText = 'Active';
+            btn.className = 'btn btn-sm btn-outline-danger toggle-ban-btn';
+            btn.innerText = 'Ban User';
+          } else {
+            badge.className = 'badge bg-danger rounded-pill';
+            badge.innerText = 'Banned';
+            btn.className = 'btn btn-sm btn-outline-success toggle-ban-btn';
+            btn.innerText = 'Unban User';
+          }
+        }
+      });
+    });
+  });
+
+  // Resolve Report
+  document.querySelectorAll('.resolve-report-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const reportId = btn.dataset.reportId;
+      const action = btn.dataset.action;
+      const formData = new FormData();
+      formData.append('action', action);
+
+      fetch(`/dashboard/report/${reportId}/resolve/`, {
+        method: 'POST',
+        headers: { 'X-Requested-With': 'XMLHttpRequest', 'X-CSRFToken': getCSRFToken() },
+        body: formData
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.status === 'success') {
+          const row = document.getElementById(`report-row-${reportId}`);
+          if (row) row.remove();
+        }
+      });
+    });
+  });
+});
+</script>
+{% endblock %}

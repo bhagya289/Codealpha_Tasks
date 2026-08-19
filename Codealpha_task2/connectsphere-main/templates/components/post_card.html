@@ -1,0 +1,211 @@
+<div class="card-custom p-3 mb-4" id="post-card-{{ post.id }}">
+  <!-- Header: Author Avatar, Username, Time & Options -->
+  <div class="d-flex align-items-center justify-content-between mb-3">
+    <div class="d-flex align-items-center gap-3">
+      <div class="position-relative">
+        <a href="{% url 'profiles:profile_detail' username=post.author.username %}">
+          <img src="{{ post.author.profile.avatar_url }}" class="avatar-img" alt="">
+        </a>
+        {% if post.author.profile.is_online %}
+          <span class="online-badge"></span>
+        {% endif %}
+      </div>
+      <div>
+        <div class="d-flex align-items-center gap-2">
+          <a href="{% url 'profiles:profile_detail' username=post.author.username %}" class="fw-bold text-body text-decoration-none">
+            {{ post.author.full_name|default:post.author.username }}
+          </a>
+          {% if post.is_pinned %}
+            <span class="badge bg-warning-subtle text-warning border border-warning-subtle rounded-pill extra-small"><i class="bi bi-pin-angle-fill me-1"></i> Pinned</span>
+          {% endif %}
+          {% if post.is_draft %}
+            <span class="badge bg-secondary-subtle text-secondary rounded-pill extra-small">Draft</span>
+          {% endif %}
+        </div>
+        <div class="text-muted extra-small">@{{ post.author.username }} • {{ post.created_at|timesince }} ago</div>
+      </div>
+    </div>
+
+    <!-- Post Options Menu -->
+    <div class="dropdown">
+      <button class="btn btn-link text-muted p-1 border-0" data-bs-toggle="dropdown">
+        <i class="bi bi-three-dots-vertical"></i>
+      </button>
+      <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-3">
+        <li>
+          <a class="dropdown-item small" href="{% url 'posts:post_detail' pk=post.id %}">
+            <i class="bi bi-eye me-2"></i> View Post Details
+          </a>
+        </li>
+        {% if user == post.author %}
+          <li>
+            <button class="dropdown-item small pin-post-btn" data-post-id="{{ post.id }}">
+              <i class="bi bi-pin-angle me-2"></i> {% if post.is_pinned %}Unpin Post{% else %}Pin to Profile{% endif %}
+            </button>
+          </li>
+          <li>
+            <a class="dropdown-item small" href="{% url 'posts:edit_post' pk=post.id %}">
+              <i class="bi bi-pencil me-2"></i> Edit Post
+            </a>
+          </li>
+          <li><hr class="dropdown-divider"></li>
+          <li>
+            <a class="dropdown-item small text-danger" href="{% url 'posts:delete_post' pk=post.id %}">
+              <i class="bi bi-trash me-2"></i> Delete Post
+            </a>
+          </li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+
+  <!-- Content Text -->
+  <div class="post-body text-body mb-3 fs-6 lh-base">
+    {{ post.get_html_content|safe }}
+  </div>
+
+  <!-- Media Attachments (Images Carousel / Grid) -->
+  {% if post.images.all %}
+    <div class="mb-3 rounded-4 overflow-hidden border">
+      <div id="carouselPost{{ post.id }}" class="carousel slide" data-bs-ride="carousel">
+        <div class="carousel-inner">
+          {% for img in post.images.all %}
+            <div class="carousel-item {% if forloop.first %}active{% endif %}">
+              <img src="{{ img.image.url }}" class="d-block w-100 object-fit-cover" style="max-height: 450px;" alt="">
+            </div>
+          {% endfor %}
+        </div>
+        {% if post.images.all|length > 1 %}
+          <button class="carousel-control-prev" type="button" data-bs-target="#carouselPost{{ post.id }}" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon"></span>
+          </button>
+          <button class="carousel-control-next" type="button" data-bs-target="#carouselPost{{ post.id }}" data-bs-slide="next">
+            <span class="carousel-control-next-icon"></span>
+          </button>
+        {% endif %}
+      </div>
+    </div>
+  {% endif %}
+
+  <!-- Video Attachment -->
+  {% if post.videos.all %}
+    <div class="mb-3 rounded-4 overflow-hidden border">
+      {% for vid in post.videos.all %}
+        <video src="{{ vid.video.url }}" controls class="w-100 rounded-4" style="max-height: 450px;"></video>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <!-- Reaction & Comment Counts Bar -->
+  <div class="d-flex justify-content-between align-items-center py-2 px-1 border-top border-bottom text-muted small mb-2">
+    <div>
+      <span id="reaction-count-{{ post.id }}" class="fw-bold text-body me-1">{{ post.reactions.count }}</span> Reactions
+    </div>
+    <div>
+      <span class="fw-bold text-body me-1">{{ post.comments.count }}</span> Comments
+    </div>
+  </div>
+
+  <!-- Action Bar: Multi-Reaction Popover, Comment, Save -->
+  <div class="d-flex align-items-center justify-content-around py-1">
+    <!-- Reaction Button with Popover -->
+    <div class="position-relative reaction-btn-wrapper">
+      <!-- Floating Popover Bar -->
+      <div class="reaction-popover">
+        <button class="reaction-emoji-btn" data-post-id="{{ post.id }}" data-reaction-type="like" title="Like">👍</button>
+        <button class="reaction-emoji-btn" data-post-id="{{ post.id }}" data-reaction-type="love" title="Love">❤️</button>
+        <button class="reaction-emoji-btn" data-post-id="{{ post.id }}" data-reaction-type="haha" title="Haha">😆</button>
+        <button class="reaction-emoji-btn" data-post-id="{{ post.id }}" data-reaction-type="wow" title="Wow">😲</button>
+        <button class="reaction-emoji-btn" data-post-id="{{ post.id }}" data-reaction-type="sad" title="Sad">😢</button>
+        <button class="reaction-emoji-btn" data-post-id="{{ post.id }}" data-reaction-type="angry" title="Angry">😡</button>
+      </div>
+
+      <button id="reaction-main-btn-{{ post.id }}" class="btn btn-link text-body text-decoration-none d-flex align-items-center gap-1 p-2 border-0">
+        <i class="bi bi-hand-thumbs-up fs-5"></i>
+        <span>React</span>
+      </button>
+    </div>
+
+    <!-- Comment Button -->
+    <button class="btn btn-link text-body text-decoration-none d-flex align-items-center gap-1 p-2 border-0" data-bs-toggle="collapse" data-bs-target="#collapseComments-{{ post.id }}">
+      <i class="bi bi-chat-square-dots fs-5"></i>
+      <span>Comment</span>
+    </button>
+
+    <!-- Save / Bookmark Button -->
+    <button class="btn btn-link text-body text-decoration-none p-2 border-0 save-post-btn" data-post-id="{{ post.id }}" title="Bookmark Post">
+      <i class="bi bi-bookmark fs-5"></i>
+    </button>
+  </div>
+
+  <!-- Collapsible Nested Comments Container -->
+  <div class="collapse mt-3 pt-3 border-top" id="collapseComments-{{ post.id }}">
+    <!-- Add Inline Comment Form -->
+    {% if user.is_authenticated %}
+      <form class="comment-form d-flex gap-2 mb-3" data-post-id="{{ post.id }}">
+        <img src="{{ user.profile.avatar_url }}" class="avatar-sm rounded-circle" alt="">
+        <input type="text" name="content" class="form-control rounded-pill bg-surface-elevated border-0" placeholder="Write a comment..." required>
+        <button type="submit" class="btn btn-primary rounded-circle px-3"><i class="bi bi-send-fill"></i></button>
+      </form>
+    {% endif %}
+
+    <!-- Comments List Thread -->
+    <div id="comments-list-{{ post.id }}">
+      {% for comment in post.comments.all %}
+        {% if not comment.parent %}
+          <div class="d-flex gap-2 mb-3 align-items-start" id="comment-{{ comment.id }}">
+            <img src="{{ comment.author.profile.avatar_url }}" class="avatar-sm rounded-circle" alt="">
+            <div class="flex-grow-1">
+              <div class="bg-surface-elevated p-2.5 rounded-3">
+                <div class="d-flex justify-content-between align-items-center">
+                  <a href="{% url 'profiles:profile_detail' username=comment.author.username %}" class="fw-bold text-body text-decoration-none small">
+                    @{{ comment.author.username }}
+                  </a>
+                  <span class="text-muted extra-small">{{ comment.created_at|timesince }} ago</span>
+                </div>
+                <p class="mb-0 text-body small mt-1">{{ comment.content }}</p>
+              </div>
+
+              <!-- Comment Actions: Like & Reply -->
+              <div class="d-flex align-items-center gap-3 ms-2 mt-1 extra-small text-muted">
+                <button class="btn btn-link p-0 text-muted extra-small text-decoration-none comment-like-btn" data-comment-id="{{ comment.id }}">
+                  <i class="bi bi-heart me-1"></i> <span class="comment-likes-count">{{ comment.likes_count }}</span>
+                </button>
+                <button class="btn btn-link p-0 text-muted extra-small text-decoration-none reply-trigger-btn" data-comment-id="{{ comment.id }}">
+                  Reply
+                </button>
+              </div>
+
+              <!-- Reply Form Box (Hidden by default) -->
+              <div class="reply-form-box d-none mt-2 ms-3" id="reply-form-box-{{ comment.id }}">
+                <form class="comment-form d-flex gap-2" data-post-id="{{ post.id }}">
+                  <input type="hidden" name="parent_id" value="{{ comment.id }}">
+                  <input type="text" name="content" class="form-control form-control-sm rounded-pill bg-surface-elevated border-0" placeholder="Reply to @{{ comment.author.username }}..." required>
+                  <button type="submit" class="btn btn-sm btn-primary rounded-pill px-3">Reply</button>
+                </form>
+              </div>
+
+              <!-- Nested Replies Thread -->
+              <div class="mt-2" id="replies-container-{{ comment.id }}">
+                {% for reply in comment.replies.all %}
+                  <div class="d-flex gap-2 mb-2 align-items-start comment-reply-box">
+                    <img src="{{ reply.author.profile.avatar_url }}" class="avatar-sm rounded-circle" alt="">
+                    <div class="bg-surface-elevated p-2 rounded-3 flex-grow-1">
+                      <div class="d-flex justify-content-between align-items-center">
+                        <a href="{% url 'profiles:profile_detail' username=reply.author.username %}" class="fw-bold text-body text-decoration-none extra-small">
+                          @{{ reply.author.username }}
+                        </a>
+                        <span class="text-muted extra-small">{{ reply.created_at|timesince }} ago</span>
+                      </div>
+                      <p class="mb-0 text-body extra-small mt-1">{{ reply.content }}</p>
+                    </div>
+                  </div>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+</div>

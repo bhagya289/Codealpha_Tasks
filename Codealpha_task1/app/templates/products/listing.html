@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}{% if request.args.get('q') %}Search: {{ request.args.get('q') }}{% else %}All Products{% endif %} - ShopFlux{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <h2 class="mb-0">{% if request.args.get('q') %}Search Results for "{{ request.args.get('q') }}"{% else %}All Products{% endif %}</h2>
+      <small class="text-muted">{{ pagination.total }} products found</small>
+    </div>
+    <button class="btn btn-outline-dark d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#filterOffcanvas">
+      <i class="bi bi-funnel"></i> Filters
+    </button>
+  </div>
+
+  <div class="row g-3">
+    <!-- Filters -->
+    <div class="col-lg-3">
+      <div class="d-none d-lg-block">
+        {% include "products/_filters.html" %}
+      </div>
+      <div class="offcanvas offcanvas-start" tabindex="-1" id="filterOffcanvas">
+        <div class="offcanvas-header">
+          <h5 class="offcanvas-title">Filters</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+        </div>
+        <div class="offcanvas-body">
+          {% include "products/_filters.html" %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Products -->
+    <div class="col-lg-9">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <form class="d-flex" method="GET" id="sortForm">
+          {% for key, val in request.args.items() %}
+            {% if key != 'sort' and key != 'page' %}<input type="hidden" name="{{ key }}" value="{{ val }}">{% endif %}
+          {% endfor %}
+          <label class="col-form-label me-2 text-muted">Sort by:</label>
+          <select name="sort" class="form-select form-select-sm" style="width: auto;" onchange="this.form.submit()">
+            <option value="newest" {% if filters.get('sort') == 'newest' %}selected{% endif %}>Newest</option>
+            <option value="price_low" {% if filters.get('sort') == 'price_low' %}selected{% endif %}>Price: Low to High</option>
+            <option value="price_high" {% if filters.get('sort') == 'price_high' %}selected{% endif %}>Price: High to Low</option>
+            <option value="rating" {% if filters.get('sort') == 'rating' %}selected{% endif %}>Top Rated</option>
+          </select>
+        </form>
+      </div>
+
+      {% if products %}
+        <div class="row g-3">
+          {% for product in products %}
+            <div class="col-6 col-md-4">{% include "partials/product_card.html" %}</div>
+          {% endfor %}
+        </div>
+
+        {% if pagination.pages > 1 %}
+          <nav class="mt-4">
+            <ul class="pagination justify-content-center">
+              {% for p in range(1, pagination.pages + 1) %}
+                <li class="page-item {% if p == pagination.page %}active{% endif %}">
+                  <a class="page-link" href="?{{ request.args|filters_to_query(p) }}">{{ p }}</a>
+                </li>
+              {% endfor %}
+            </ul>
+          </nav>
+        {% endif %}
+      {% else %}
+        <div class="text-center py-5">
+          <i class="bi bi-search display-1 text-muted"></i>
+          <h4 class="mt-3">No products found</h4>
+          <p class="text-muted">Try adjusting your filters or search terms</p>
+          <a href="{{ url_for('products.listing') }}" class="btn btn-warning">Clear Filters</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

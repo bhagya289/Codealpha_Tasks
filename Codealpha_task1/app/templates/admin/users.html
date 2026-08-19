@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Manage Users - Admin{% endblock %}
+{% block content %}
+<div class="admin-content p-4">
+  <h2 class="mb-4">Manage Users</h2>
+  <div class="card">
+    <div class="card-body">
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Joined</th><th>Actions</th></tr></thead>
+          <tbody>
+            {% for u in users %}
+              <tr>
+                <td><strong>{{ u.name }}</strong></td>
+                <td>{{ u.email }}</td>
+                <td><span class="badge bg-{{ 'warning' if u.is_admin else 'info' }}">{{ u.role|capitalize }}</span></td>
+                <td>{{ u.created_at.strftime('%d %b, %Y') }}</td>
+                <td>
+                  <form method="POST" action="{{ url_for('admin.toggle_admin', user_id=u.id) }}" class="d-inline">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="btn btn-sm btn-outline-{{ 'danger' if u.is_admin else 'success' }}">
+                      {{ 'Remove Admin' if u.is_admin else 'Make Admin' }}
+                    </button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if pagination.pages > 1 %}
+        <nav><ul class="pagination justify-content-center">
+          {% for p in range(1, pagination.pages + 1) %}
+            <li class="page-item {% if p == pagination.page %}active{% endif %}"><a class="page-link" href="?page={{ p }}">{{ p }}</a></li>
+          {% endfor %}
+        </ul></nav>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

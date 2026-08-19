@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block title %}Direct Messages - ConnectSphere{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card-custom p-4 mb-4">
+      <h4 class="fw-bold text-body mb-1"><i class="bi bi-chat-left-dots-fill text-primary me-2"></i> Direct Messages</h4>
+      <p class="text-secondary small mb-0">Private 1-to-1 conversations with your connections.</p>
+    </div>
+
+    <div class="card-custom overflow-hidden">
+      <div class="list-group list-group-flush">
+        {% for conv in conversations %}
+          <a href="{% url 'chat:chat_room' username=conv.user.username %}" class="list-group-item list-group-item-action p-3 d-flex align-items-center justify-content-between border-bottom">
+            <div class="d-flex align-items-center gap-3">
+              <div class="position-relative">
+                <img src="{{ conv.user.profile.avatar_url }}" class="avatar-img" alt="">
+                {% if conv.user.profile.is_online %}
+                  <span class="online-badge"></span>
+                {% endif %}
+              </div>
+              <div>
+                <div class="fw-bold text-body">
+                  {{ conv.user.full_name|default:conv.user.username }}
+                  <span class="text-muted small fw-normal ms-1">@{{ conv.user.username }}</span>
+                </div>
+                <div class="text-muted small text-truncate" style="max-width: 350px;">
+                  {% if conv.last_message %}
+                    {% if conv.last_message.sender == user %}You: {% endif %}{{ conv.last_message.content|default:"[Image attachment]" }}
+                  {% else %}
+                    Start a conversation...
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+
+            <div class="text-end">
+              {% if conv.last_message %}
+                <div class="text-muted extra-small mb-1">{{ conv.last_message.created_at|timesince }} ago</div>
+              {% endif %}
+              {% if conv.unread_count > 0 %}
+                <span class="badge bg-primary rounded-pill">{{ conv.unread_count }}</span>
+              {% endif %}
+            </div>
+          </a>
+        {% empty %}
+          <div class="p-5 text-center text-muted">
+            <i class="bi bi-chat-square-text fs-1 d-block mb-3 opacity-50"></i>
+            <h5 class="fw-bold">No active conversations</h5>
+            <p class="mb-0">Visit any user's profile and click <strong>Message</strong> to start chatting!</p>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

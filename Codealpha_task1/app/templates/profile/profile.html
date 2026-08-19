@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}My Profile - ShopFlux{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <h2 class="mb-4"><i class="bi bi-person-circle me-2"></i>My Profile</h2>
+  <div class="row g-4">
+    <div class="col-lg-4">
+      <div class="card text-center">
+        <div class="card-body">
+          <img src="{{ url_for('static', filename='uploads/profiles/' + current_user.profile_pic) if current_user.profile_pic != 'default.png' else 'https://ui-avatars.com/api/?name=' + current_user.name.replace(' ', '+') + '&background=1a1a2e&color=fff&size=200' }}" class="profile-avatar mb-3" alt="Profile">
+          <h5 class="mb-0">{{ current_user.name }}</h5>
+          <p class="text-muted small">{{ current_user.email }}</p>
+          <span class="badge bg-{{ 'warning' if current_user.is_admin else 'info' }}">{{ current_user.role|capitalize }}</span>
+          <hr>
+          <div class="text-start">
+            <p class="small mb-1"><i class="bi bi-telephone me-2"></i>{{ current_user.phone or 'Not set' }}</p>
+            <p class="small mb-1"><i class="bi bi-geo-alt me-2"></i>{{ current_user.city or 'Not set' }}, {{ current_user.state or '' }}</p>
+            <p class="small mb-0"><i class="bi bi-calendar me-2"></i>Joined {{ current_user.created_at.strftime('%b %Y') }}</p>
+          </div>
+        </div>
+      </div>
+      <div class="card mt-3">
+        <div class="card-body">
+          <h6>Update Profile Picture</h6>
+          <form method="POST" enctype="multipart/form-data">
+            {{ pic_form.hidden_tag() }}
+            {{ pic_form.photo(class="form-control form-control-sm mb-2") }}
+            {{ pic_form.submit(class="btn btn-outline-dark btn-sm w-100") }}
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-8">
+      <div class="card mb-3">
+        <div class="card-body">
+          <h5 class="mb-3"><i class="bi bi-pencil-square me-2"></i>Update Profile</h5>
+          <form method="POST">
+            {{ profile_form.hidden_tag() }}
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label">Full Name</label>
+                {{ profile_form.name(class="form-control") }}
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Phone</label>
+                {{ profile_form.phone(class="form-control") }}
+              </div>
+              <div class="col-12">
+                <label class="form-label">Address</label>
+                {{ profile_form.address(class="form-control", rows=2) }}
+              </div>
+              <div class="col-md-5">
+                <label class="form-label">City</label>
+                {{ profile_form.city(class="form-control") }}
+              </div>
+              <div class="col-md-5">
+                <label class="form-label">State</label>
+                {{ profile_form.state(class="form-control") }}
+              </div>
+              <div class="col-md-2">
+                <label class="form-label">Pincode</label>
+                {{ profile_form.pincode(class="form-control") }}
+              </div>
+            </div>
+            {{ profile_form.submit(class="btn btn-warning mt-3") }}
+          </form>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-body">
+          <h5 class="mb-3"><i class="bi bi-key me-2"></i>Change Password</h5>
+          <form method="POST" action="{{ url_for('profile.change_password') }}">
+            {{ password_form.hidden_tag() }}
+            <div class="mb-3">
+              <label class="form-label">Current Password</label>
+              {{ password_form.current_password(class="form-control") }}
+            </div>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label">New Password</label>
+                {{ password_form.new_password(class="form-control") }}
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Confirm New Password</label>
+                {{ password_form.confirm_password(class="form-control") }}
+              </div>
+            </div>
+            {{ password_form.submit(class="btn btn-dark mt-3") }}
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

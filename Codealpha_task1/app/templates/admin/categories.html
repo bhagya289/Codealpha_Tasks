@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Manage Categories - Admin{% endblock %}
+{% block content %}
+<div class="admin-content p-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0">Manage Categories</h2>
+    <a href="{{ url_for('admin.add_category') }}" class="btn btn-warning"><i class="bi bi-plus-lg me-1"></i>Add Category</a>
+  </div>
+  <div class="row g-3">
+    {% for cat in categories %}
+      <div class="col-md-4">
+        <div class="card h-100">
+          <div class="card-body">
+            <div class="d-flex align-items-center gap-2 mb-2">
+              <i class="bi {{ cat.icon or 'bi-tags' }} fs-4 text-warning"></i>
+              <h5 class="mb-0">{{ cat.name }}</h5>
+            </div>
+            <p class="small text-muted">{{ cat.description or 'No description' }}</p>
+            <small class="text-muted">{{ cat.products|length }} products</small>
+            <div class="mt-2">
+              <a href="{{ url_for('admin.edit_category', cat_id=cat.id) }}" class="btn btn-sm btn-outline-dark"><i class="bi bi-pencil"></i></a>
+              <form method="POST" action="{{ url_for('admin.delete_category', cat_id=cat.id) }}" class="d-inline" onsubmit="return confirm('Delete this category?')">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

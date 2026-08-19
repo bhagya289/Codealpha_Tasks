@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block title %}Chat with @{{ other_user.username }} - ConnectSphere{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card-custom overflow-hidden d-flex flex-column" style="height: 75vh;">
+      <!-- Header -->
+      <div class="p-3 bg-surface-elevated border-bottom d-flex align-items-center justify-content-between">
+        <div class="d-flex align-items-center gap-3">
+          <a href="{% url 'chat:inbox' %}" class="text-body fs-5 me-1"><i class="bi bi-arrow-left"></i></a>
+          <div class="position-relative">
+            <img src="{{ other_user.profile.avatar_url }}" class="avatar-sm rounded-circle" alt="">
+            {% if other_user.profile.is_online %}
+              <span class="online-badge"></span>
+            {% endif %}
+          </div>
+          <div>
+            <h6 class="fw-bold text-body mb-0">{{ other_user.full_name|default:other_user.username }}</h6>
+            <span class="text-muted extra-small">@{{ other_user.username }} • {% if other_user.profile.is_online %}<span class="text-success fw-bold">Online</span>{% else %}Offline{% endif %}</span>
+          </div>
+        </div>
+
+        <a href="{% url 'profiles:profile_detail' username=other_user.username %}" class="btn btn-sm btn-outline-secondary rounded-pill">View Profile</a>
+      </div>
+
+      <!-- Messages Thread Scroll Container -->
+      <div id="chat-messages-thread" class="flex-grow-1 p-3 overflow-y-auto" data-last-id="{% if messages_list %}{{ messages_list.last.id }}{% else %}0{% endif %}">
+        {% for msg in messages_list %}
+          <div class="d-flex mb-3 {% if msg.sender == user %}justify-content-end{% else %}justify-content-start{% endif %}">
+            <div class="p-3 rounded-4 {% if msg.sender == user %}bg-primary text-white{% else %}bg-surface-elevated text-body{% endif %}" style="max-width: 75%;">
+              {% if msg.content %}
+                <p class="mb-1">{{ msg.content }}</p>
+              {% endif %}
+              {% if msg.image %}
+                <img src="{{ msg.image.url }}" class="img-fluid rounded mb-1" style="max-height: 200px;" alt="">
+              {% endif %}
+              <div class="extra-small opacity-75 text-end">{{ msg.created_at|date:"h:i A" }}</div>
+            </div>
+          </div>
+        {% empty %}
+          <div class="text-center text-muted py-5">
+            <i class="bi bi-chat-heart fs-1 d-block mb-2 text-primary"></i>
+            <p class="mb-0">No messages yet. Say hi to @{{ other_user.username }}!</p>
+          </div>
+        {% endfor %}
+      </div>
+
+      <!-- Send Input Form -->
+      <div class="p-3 border-top bg-surface">
+        <form id="chat-send-form" data-other-user="{{ other_user.username }}" class="d-flex align-items-center gap-2" enctype="multipart/form-data">
+          <label class="btn btn-outline-secondary rounded-circle px-2 py-1 mb-0" title="Attach Image">
+            <i class="bi bi-image"></i>
+            <input type="file" name="image" class="d-none" accept="image/*">
+          </label>
+          <input type="text" name="content" class="form-control rounded-pill bg-surface-elevated border-0 px-3" placeholder="Type a message..." autocomplete="off">
+          <button type="submit" class="btn btn-primary rounded-circle px-3 py-2"><i class="bi bi-send-fill"></i></button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

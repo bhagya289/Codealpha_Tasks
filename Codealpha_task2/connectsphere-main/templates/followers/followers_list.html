@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+
+{% block title %}Followers of @{{ target_user.username }} - ConnectSphere{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card-custom p-4 mb-4">
+      <h4 class="fw-bold text-body mb-1">Followers of @{{ target_user.username }}</h4>
+      <p class="text-secondary small mb-0">People following {{ target_user.full_name|default:target_user.username }}</p>
+    </div>
+
+    <div class="card-custom p-4">
+      {% for f in followers %}
+        <div class="d-flex align-items-center justify-content-between mb-3 pb-3 border-bottom">
+          <div class="d-flex align-items-center gap-3">
+            <img src="{{ f.follower.profile.avatar_url }}" class="avatar-sm rounded-circle" alt="">
+            <div>
+              <a href="{% url 'profiles:profile_detail' username=f.follower.username %}" class="fw-bold text-body text-decoration-none d-block">
+                {{ f.follower.full_name|default:f.follower.username }}
+              </a>
+              <span class="text-muted small">@{{ f.follower.username }}</span>
+            </div>
+          </div>
+          {% if user != f.follower %}
+            <button class="btn btn-sm btn-outline-primary rounded-pill follow-toggle-btn px-4" data-username="{{ f.follower.username }}">
+              + Follow
+            </button>
+          {% endif %}
+        </div>
+      {% empty %}
+        <div class="text-center text-muted py-4">No followers yet.</div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% for post in posts %}
+  {% include 'components/post_card.html' with post=post %}
+{% empty %}
+  <div class="card-custom p-5 text-center text-muted">
+    <i class="bi bi-inbox fs-1 d-block mb-3 opacity-50"></i>
+    <h5 class="fw-bold">No posts found</h5>
+    <p class="mb-0">Follow more users or publish your first post to see content here!</p>
+  </div>
+{% endfor %}

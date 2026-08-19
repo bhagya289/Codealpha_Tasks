@@ -1,0 +1,36 @@
+<div class="card-custom p-3 mb-4">
+  <h6 class="fw-bold text-body mb-3">Suggested People</h6>
+  {% for s_user in suggested_users %}
+    <div class="d-flex align-items-center justify-content-between mb-3">
+      <div class="d-flex align-items-center gap-2 overflow-hidden">
+        <img src="{{ s_user.profile.avatar_url }}" class="avatar-sm rounded-circle" alt="">
+        <div class="overflow-hidden">
+          <a href="{% url 'profiles:profile_detail' username=s_user.username %}" class="fw-bold text-body text-decoration-none small d-block text-truncate">
+            {{ s_user.full_name|default:s_user.username }}
+          </a>
+          <span class="text-muted extra-small">@{{ s_user.username }}</span>
+        </div>
+      </div>
+      <button class="btn btn-sm btn-outline-primary rounded-pill follow-toggle-btn px-3" data-username="{{ s_user.username }}">
+        + Follow
+      </button>
+    </div>
+  {% empty %}
+    <p class="text-muted small mb-0">No new user suggestions right now.</p>
+  {% endfor %}
+</div>
+
+<!-- Trending Hashtags -->
+<div class="card-custom p-3">
+  <h6 class="fw-bold text-body mb-3"><i class="bi bi-fire text-danger me-1"></i> Trending Hashtags</h6>
+  {% for tag in trending_hashtags %}
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <a href="{% url 'search:search' %}?q=%23{{ tag.name }}&type=hashtags" class="hashtag-link text-decoration-none small">
+        #{{ tag.name }}
+      </a>
+      <span class="badge bg-secondary-subtle text-secondary rounded-pill extra-small">{{ tag.num_posts }} posts</span>
+    </div>
+  {% empty %}
+    <p class="text-muted small mb-0">No trending hashtags yet.</p>
+  {% endfor %}
+</div>

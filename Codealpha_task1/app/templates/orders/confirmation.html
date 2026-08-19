@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Order Confirmed - ShopFlux{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-7">
+      <div class="card text-center border-0 shadow-lg" style="border-radius: 16px;">
+        <div class="card-body p-5">
+          <div class="success-checkmark mb-4">
+            <div class="check-icon">
+              <i class="bi bi-check-circle-fill text-success" style="font-size: 4rem;"></i>
+            </div>
+          </div>
+          <h2 class="fw-bold mb-2">Order Confirmed!</h2>
+          <p class="text-muted mb-3">Thank you for your purchase. Your order has been placed successfully.</p>
+          <div class="order-id-box mb-4">
+            <small class="text-muted d-block">Your Order ID</small>
+            <strong class="fs-4 text-dark">{{ order.order_id }}</strong>
+          </div>
+          <div class="row g-3 text-start mb-4">
+            <div class="col-6">
+              <small class="text-muted d-block">Order Date</small>
+              <strong>{{ order.created_at.strftime('%d %b, %Y') }}</strong>
+            </div>
+            <div class="col-6">
+              <small class="text-muted d-block">Total Amount</small>
+              <strong>Rs. {{ "%.2f"|format(order.grand_total) }}</strong>
+            </div>
+            <div class="col-6">
+              <small class="text-muted d-block">Payment Method</small>
+              <strong>{{ order.payment_method }}</strong>
+            </div>
+            <div class="col-6">
+              <small class="text-muted d-block">Items</small>
+              <strong>{{ order.items|length }} product(s)</strong>
+            </div>
+          </div>
+          <div class="alert alert-info text-start">
+            <i class="bi bi-info-circle me-1"></i>
+            <small>{% if order.payment_method == 'COD' %}Pay Rs. {{ "%.2f"|format(order.grand_total) }} when your order is delivered.{% else %}Your payment of Rs. {{ "%.2f"|format(order.grand_total) }} has been received.{% endif %} Estimated delivery in 3-5 business days.</small>
+          </div>
+          <div class="d-flex gap-2 justify-content-center">
+            <a href="{{ url_for('orders.detail', order_id=order.order_id) }}" class="btn btn-warning"><i class="bi bi-eye me-1"></i>View Order Details</a>
+            <a href="{{ url_for('orders.invoice', order_id=order.order_id) }}" class="btn btn-outline-dark"><i class="bi bi-download me-1"></i>Download Invoice</a>
+            <a href="{{ url_for('products.listing') }}" class="btn btn-outline-dark">Continue Shopping</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

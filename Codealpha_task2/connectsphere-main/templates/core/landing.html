@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}ConnectSphere - The Next Generation Social Media Platform{% endblock %}
+
+{% block content %}
+<div class="py-5 text-center">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 fs-6 fw-semibold mb-3">
+        <i class="bi bi-stars me-1"></i> Welcome to ConnectSphere
+      </span>
+      <h1 class="display-3 fw-extrabold text-body mb-4 lh-tight">
+        Connect, Share, and Inspire on <span class="text-primary">ConnectSphere</span>.
+      </h1>
+      <p class="lead text-secondary mb-5 px-lg-5">
+        Experience a modern, fast, and feature-rich social platform. Multi-reaction posts, 24-hour stories, direct messaging, nested discussions, and privacy controls all in one sleek interface.
+      </p>
+      <div class="d-flex justify-content-center gap-3">
+        <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-lg rounded-pill px-5 py-3 shadow-lg fw-bold">
+          Get Started Free <i class="bi bi-arrow-right ms-2"></i>
+        </a>
+        <a href="{% url 'accounts:login' %}" class="btn btn-outline-secondary btn-lg rounded-pill px-5 py-3 fw-bold">
+          Sign In
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Features Grid -->
+  <div class="row g-4 mt-5 pt-5 text-start">
+    <div class="col-md-4">
+      <div class="card-custom p-4 h-100">
+        <div class="bg-primary-subtle text-primary rounded-4 p-3 d-inline-block mb-3">
+          <i class="bi bi-heart-pulse-fill fs-2"></i>
+        </div>
+        <h4 class="fw-bold text-body">Multi-Type Reactions</h4>
+        <p class="text-secondary mb-0">Express yourself with Like, Love, Haha, Wow, Sad, and Angry reactions on every post and comment.</p>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card-custom p-4 h-100">
+        <div class="bg-accent-subtle text-danger rounded-4 p-3 d-inline-block mb-3">
+          <i class="bi bi-camera-reels-fill fs-2"></i>
+        </div>
+        <h4 class="fw-bold text-body">24-Hour Stories</h4>
+        <p class="text-secondary mb-0">Share spontaneous daily moments that automatically disappear after 24 hours with interactive viewer metrics.</p>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card-custom p-4 h-100">
+        <div class="bg-success-subtle text-success rounded-4 p-3 d-inline-block mb-3">
+          <i class="bi bi-chat-quote-fill fs-2"></i>
+        </div>
+        <h4 class="fw-bold text-body">Real-Time Messenger</h4>
+        <p class="text-secondary mb-0">Direct 1-to-1 chat with image attachments, emojis, read receipts, and instant notification delivery.</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

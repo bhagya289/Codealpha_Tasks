@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block title %}Search Results for "{{ query }}" - ConnectSphere{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <!-- Header -->
+    <div class="card-custom p-4 mb-4">
+      <h4 class="fw-bold text-body mb-2"><i class="bi bi-search text-primary me-2"></i> Search Results</h4>
+      <p class="text-secondary small mb-3">Showing {{ total_results }} results for "<strong>{{ query }}</strong>"</p>
+
+      <!-- Filter Tabs -->
+      <div class="nav nav-pills nav-fill bg-surface-elevated p-1 rounded-pill">
+        <a class="nav-link rounded-pill text-body small fw-bold {% if search_type == 'all' %}active bg-primary text-white{% endif %}" href="?q={{ query }}&type=all">All</a>
+        <a class="nav-link rounded-pill text-body small fw-bold {% if search_type == 'users' %}active bg-primary text-white{% endif %}" href="?q={{ query }}&type=users">Users ({{ users|length }})</a>
+        <a class="nav-link rounded-pill text-body small fw-bold {% if search_type == 'posts' %}active bg-primary text-white{% endif %}" href="?q={{ query }}&type=posts">Posts ({{ posts|length }})</a>
+        <a class="nav-link rounded-pill text-body small fw-bold {% if search_type == 'hashtags' %}active bg-primary text-white{% endif %}" href="?q={{ query }}&type=hashtags">Hashtags ({{ hashtags|length }})</a>
+      </div>
+    </div>
+
+    <!-- Users Results Section -->
+    {% if users %}
+      <div class="card-custom p-4 mb-4">
+        <h6 class="fw-bold text-body mb-3">Matching Users</h6>
+        {% for u in users %}
+          <div class="d-flex align-items-center justify-content-between mb-3 pb-3 border-bottom">
+            <div class="d-flex align-items-center gap-3">
+              <img src="{{ u.profile.avatar_url }}" class="avatar-sm rounded-circle" alt="">
+              <div>
+                <a href="{% url 'profiles:profile_detail' username=u.username %}" class="fw-bold text-body text-decoration-none d-block">
+                  {{ u.full_name|default:u.username }}
+                </a>
+                <span class="text-muted small">@{{ u.username }}</span>
+              </div>
+            </div>
+            {% if user != u %}
+              <button class="btn btn-sm btn-outline-primary rounded-pill follow-toggle-btn px-4" data-username="{{ u.username }}">
+                + Follow
+              </button>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <!-- Hashtags Results Section -->
+    {% if hashtags %}
+      <div class="card-custom p-4 mb-4">
+        <h6 class="fw-bold text-body mb-3">Matching Hashtags</h6>
+        {% for h in hashtags %}
+          <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
+            <a href="?q=%23{{ h.name }}&type=hashtags" class="hashtag-link text-decoration-none fs-6">
+              #{{ h.name }}
+            </a>
+            <span class="badge bg-secondary-subtle text-secondary rounded-pill">{{ h.posts.count }} posts</span>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <!-- Posts Results Section -->
+    {% if posts %}
+      <h6 class="fw-bold text-body mb-3">Matching Posts</h6>
+      {% for post in posts %}
+        {% include 'components/post_card.html' with post=post %}
+      {% endfor %}
+    {% endif %}
+
+    {% if total_results == 0 %}
+      <div class="card-custom p-5 text-center text-muted">
+        <i class="bi bi-search-heart fs-1 d-block mb-3 opacity-50"></i>
+        <h5 class="fw-bold">No results found</h5>
+        <p class="mb-0">Try searching for a different username, keyword, or hashtag!</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

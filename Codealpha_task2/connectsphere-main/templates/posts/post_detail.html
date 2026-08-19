@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+
+{% block title %}Post by @{{ post.author.username }} - ConnectSphere{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="mb-3">
+      <a href="{% url 'core:feed' %}" class="text-decoration-none text-muted small fw-bold">
+        <i class="bi bi-arrow-left me-1"></i> Back to Feed
+      </a>
+    </div>
+
+    {% include 'components/post_card.html' with post=post %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,86 @@
+<nav class="navbar navbar-expand-lg navbar-main shadow-sm sticky-top">
+  <div class="container">
+    <a class="navbar-brand d-flex align-items-center gap-2" href="{{ url_for('main.home') }}">
+      <i class="bi bi-bag-heart-fill brand-icon"></i>
+      <span class="brand-name">ShopFlux</span>
+    </a>
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMain">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navMain">
+      <form class="d-flex mx-lg-4 my-2 my-lg-0 search-form" action="{{ url_for('products.listing') }}" method="GET" autocomplete="off">
+        <div class="input-group">
+          <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+          <input class="form-control border-start-0 ps-0" type="search" name="q" placeholder="Search for products, brands and more..." value="{{ request.args.get('q', '') }}" id="searchInput" autocomplete="off">
+          <button class="btn btn-search" type="submit"><i class="bi bi-search"></i></button>
+          <div class="search-suggestions" id="searchSuggestions"></div>
+        </div>
+      </form>
+
+      <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+        <li class="nav-item">
+          <a class="nav-link" href="{{ url_for('products.listing') }}">
+            <i class="bi bi-grid me-1"></i><span class="d-lg-inline">Shop</span>
+          </a>
+        </li>
+        {% if current_user.is_authenticated %}
+          <li class="nav-item">
+            <a class="nav-link position-relative" href="{{ url_for('products.wishlist') }}">
+              <i class="bi bi-heart"></i>
+              <span class="badge-wl">{{ current_user.wishlist|length }}</span>
+              <span class="d-lg-inline ms-1">Wishlist</span>
+            </a>
+          </li>
+        {% endif %}
+        <li class="nav-item">
+          <a class="nav-link position-relative" href="{{ url_for('cart.view') }}">
+            <i class="bi bi-cart3"></i>
+            <span class="badge-cart" id="cartCount">0</span>
+            <span class="d-lg-inline ms-1">Cart</span>
+          </a>
+        </li>
+
+        {% if current_user.is_authenticated %}
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" data-bs-toggle="dropdown">
+              <img src="{{ url_for('static', filename='uploads/profiles/' + current_user.profile_pic) if current_user.profile_pic != 'default.png' else 'https://ui-avatars.com/api/?name=' + current_user.name.replace(' ', '+') + '&background=1a1a2e&color=fff' }}" alt="avatar" class="avatar-sm">
+              <span class="d-lg-inline">{{ current_user.name.split(' ')[0] }}</span>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><a class="dropdown-item" href="{{ url_for('profile.profile') }}"><i class="bi bi-person me-2"></i>My Profile</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('orders.list_orders') }}"><i class="bi bi-bag me-2"></i>My Orders</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('profile.order_history') }}"><i class="bi bi-clock-history me-2"></i>Order History</a></li>
+              {% if current_user.is_admin %}
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item" href="{{ url_for('admin.dashboard') }}"><i class="bi bi-speedometer2 me-2"></i>Admin Dashboard</a></li>
+              {% endif %}
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item text-danger" href="{{ url_for('auth.logout') }}"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+            </ul>
+          </li>
+        {% else %}
+          <li class="nav-item">
+            <a class="btn btn-outline-dark btn-sm px-3" href="{{ url_for('auth.login') }}">Login</a>
+          </li>
+          <li class="nav-item">
+            <a class="btn btn-warning btn-sm px-3" href="{{ url_for('auth.register') }}">Sign Up</a>
+          </li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<div class="category-bar">
+  <div class="container">
+    <div class="d-flex gap-4 overflow-auto py-2">
+      {% for cat in categories %}
+        <a href="{{ url_for('products.listing', category=cat.id) }}" class="category-link text-nowrap">
+          <i class="bi {{ cat.icon or 'bi-tags' }} me-1"></i>{{ cat.name }}
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</div>

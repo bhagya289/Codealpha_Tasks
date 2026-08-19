@@ -1,0 +1,13 @@
+{
+  "name": "zensprint",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ZenSprint AI Powered Enterprise Project Management Platform",
+  "scripts": {
+    "dev": "npm run dev --prefix client",
+    "dev:all": "concurrently \"npm run dev --prefix server\" \"npm run dev --prefix client\"",
+    "client": "npm run dev --prefix client",
+    "server": "npm run dev --prefix server",
+    "build": "npm run build --prefix client"
+  }
+}

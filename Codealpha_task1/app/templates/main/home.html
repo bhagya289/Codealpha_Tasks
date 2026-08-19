@@ -1,0 +1,282 @@
+{% extends "base.html" %}
+{% block title %}ShopFlux - Online Shopping for Electronics, Fashion, Home & More{% endblock %}
+
+{% block content %}
+<!-- Hero Slider -->
+<section class="hero-slider" id="heroSlider">
+  <div class="hero-slides">
+    <div class="hero-slide active">
+      <div class="container">
+        <div class="row align-items-center min-vh-60">
+          <div class="col-lg-6 text-white py-4">
+            <span class="badge bg-warning text-dark mb-3 px-3 py-2">Mega Sale Live</span>
+            <h1 class="display-3 fw-bold mb-3 hero-title">Shop Smart,<br>Live Better</h1>
+            <p class="lead mb-4 text-light-muted hero-subtitle">Discover amazing deals on electronics, fashion, home essentials, and more. Up to 70% off on top brands.</p>
+            <div class="d-flex gap-3 flex-wrap">
+              <a href="{{ url_for('products.listing') }}" class="btn btn-warning btn-lg px-4"><i class="bi bi-bag me-2"></i>Shop Now</a>
+              <a href="#categories" class="btn btn-outline-light btn-lg px-4">Browse Categories</a>
+            </div>
+          </div>
+          <div class="col-lg-6 d-none d-lg-block text-center">
+            <img src="https://images.pexels.com/photos/5632400/pexels-photo-5632400.jpeg?auto=compress&cs=tinysrgb&w=800" alt="Shopping" class="hero-img">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-slide" style="display:none">
+      <div class="container">
+        <div class="row align-items-center min-vh-60">
+          <div class="col-lg-6 text-white py-4">
+            <span class="badge bg-danger mb-3 px-3 py-2">Limited Time</span>
+            <h1 class="display-3 fw-bold mb-3 hero-title">New Arrivals<br>Every Week</h1>
+            <p class="lead mb-4 text-light-muted hero-subtitle">Stay ahead of the trend with fresh stock arriving daily. From the latest gadgets to fashion must-haves.</p>
+            <div class="d-flex gap-3 flex-wrap">
+              <a href="{{ url_for('products.listing', sort='newest') }}" class="btn btn-warning btn-lg px-4"><i class="bi bi-stars me-2"></i>Explore New</a>
+            </div>
+          </div>
+          <div class="col-lg-6 d-none d-lg-block text-center">
+            <img src="https://images.pexels.com/photos/1488463/pexels-photo-1488463.jpeg?auto=compress&cs=tinysrgb&w=800" alt="Fashion" class="hero-img">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-slide" style="display:none">
+      <div class="container">
+        <div class="row align-items-center min-vh-60">
+          <div class="col-lg-6 text-white py-4">
+            <span class="badge bg-success mb-3 px-3 py-2">Free Shipping</span>
+            <h1 class="display-3 fw-bold mb-3 hero-title">Premium Brands<br>Unbeatable Prices</h1>
+            <p class="lead mb-4 text-light-muted hero-subtitle">Shop from 50+ premium products across electronics, fashion, watches, beauty, and home. Free shipping on orders over Rs. 1000.</p>
+            <div class="d-flex gap-3 flex-wrap">
+              <a href="{{ url_for('products.listing') }}" class="btn btn-warning btn-lg px-4"><i class="bi bi-lightning-charge me-2"></i>Grab Deals</a>
+            </div>
+          </div>
+          <div class="col-lg-6 d-none d-lg-block text-center">
+            <img src="https://images.pexels.com/photos/3394650/pexels-photo-3394650.jpeg?auto=compress&cs=tinysrgb&w=800" alt="Electronics" class="hero-img">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <button class="hero-arrow prev" onclick="heroSlide(-1)"><i class="bi bi-chevron-left"></i></button>
+  <button class="hero-arrow next" onclick="heroSlide(1)"><i class="bi bi-chevron-right"></i></button>
+  <div class="hero-dots">
+    <button class="hero-dot active" onclick="heroGoTo(0)"></button>
+    <button class="hero-dot" onclick="heroGoTo(1)"></button>
+    <button class="hero-dot" onclick="heroGoTo(2)"></button>
+  </div>
+</section>
+
+<!-- Trust Badges -->
+<section class="py-3">
+  <div class="container">
+    <div class="row g-2">
+      <div class="col-6 col-md-3"><div class="trust-badge"><div class="icon"><i class="bi bi-truck"></i></div><div><small class="fw-bold d-block">Free Shipping</small><small class="text-muted">On orders over Rs. 1000</small></div></div></div>
+      <div class="col-6 col-md-3"><div class="trust-badge"><div class="icon"><i class="bi bi-arrow-repeat"></i></div><div><small class="fw-bold d-block">7-Day Returns</small><small class="text-muted">Easy & hassle-free</small></div></div></div>
+      <div class="col-6 col-md-3"><div class="trust-badge"><div class="icon"><i class="bi bi-shield-check"></i></div><div><small class="fw-bold d-block">Secure Payment</small><small class="text-muted">100% protected</small></div></div></div>
+      <div class="col-6 col-md-3"><div class="trust-badge"><div class="icon"><i class="bi bi-headset"></i></div><div><small class="fw-bold d-block">24/7 Support</small><small class="text-muted">Always here to help</small></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- Categories -->
+<section class="py-4" id="categories">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">Shop by Category</h2>
+        <p class="text-muted mb-0">Find exactly what you're looking for</p>
+      </div>
+    </div>
+    <div class="row g-3 mt-1">
+      {% for cat in categories %}
+        <div class="col-6 col-md-4 col-lg-2">
+          <a href="{{ url_for('products.listing', category=cat.id) }}" class="category-card text-center">
+            <div class="category-icon-wrap">
+              <i class="bi {{ cat.icon or 'bi-tags' }}"></i>
+            </div>
+            <h6 class="mt-2 mb-0">{{ cat.name }}</h6>
+          </a>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Deal Banner -->
+<section class="py-3">
+  <div class="container">
+    <div class="deal-banner p-4 p-md-5 text-white">
+      <div class="row align-items-center">
+        <div class="col-md-8">
+          <span class="badge bg-danger mb-2">Deal of the Day</span>
+          <h2 class="fw-bold mb-2">Flash Sale - Up to 50% Off</h2>
+          <p class="text-light-muted mb-3">Hurry! Limited time offer on selected electronics and fashion items.</p>
+          <div class="deal-timer mb-3">
+            <div class="deal-timer-box"><div class="num" id="dealH">12</div><div class="lbl">Hours</div></div>
+            <div class="deal-timer-box"><div class="num" id="dealM">45</div><div class="lbl">Mins</div></div>
+            <div class="deal-timer-box"><div class="num" id="dealS">30</div><div class="lbl">Secs</div></div>
+          </div>
+          <a href="{{ url_for('products.listing') }}" class="btn btn-warning btn-lg"><i class="bi bi-lightning-charge me-1"></i>Shop the Deal</a>
+        </div>
+        <div class="col-md-4 d-none d-md-block text-center">
+          <i class="bi bi-lightning-charge-fill" style="font-size: 6rem; color: var(--accent); opacity: 0.5;"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Trending Products -->
+<section class="py-4">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title"><i class="bi bi-fire text-danger me-2"></i>Trending Now</h2>
+        <p class="text-muted mb-0">What everyone's talking about</p>
+      </div>
+      <a href="{{ url_for('products.listing') }}" class="btn btn-link text-decoration-none">View All <i class="bi bi-arrow-right"></i></a>
+    </div>
+    <div class="row g-3 mt-1">
+      {% for product in trending %}
+        <div class="col-6 col-md-4 col-lg-3">{% include "partials/product_card.html" %}</div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Featured Products -->
+<section class="py-4 bg-light-subtle">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">Featured Products</h2>
+        <p class="text-muted mb-0">Handpicked just for you</p>
+      </div>
+      <a href="{{ url_for('products.listing') }}" class="btn btn-link text-decoration-none">View All <i class="bi bi-arrow-right"></i></a>
+    </div>
+    <div class="row g-3 mt-1">
+      {% for product in featured %}
+        <div class="col-6 col-md-4 col-lg-3">{% include "partials/product_card.html" %}</div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Promo Banner -->
+<section class="py-3">
+  <div class="container">
+    <div class="promo-banner p-4 p-md-5 rounded-4 text-center text-white position-relative">
+      <h2 class="fw-bold mb-2">Get 10% Off Your First Order</h2>
+      <p class="mb-3">Use code <strong class="badge bg-dark text-white px-3 py-2">WELCOME10</strong> at checkout</p>
+      <a href="{{ url_for('products.listing') }}" class="btn btn-light btn-lg">Start Shopping</a>
+    </div>
+  </div>
+</section>
+
+<!-- New Arrivals -->
+<section class="py-4">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title"><i class="bi bi-stars text-warning me-2"></i>New Arrivals</h2>
+        <p class="text-muted mb-0">Fresh stock just landed</p>
+      </div>
+    </div>
+    <div class="row g-3 mt-1">
+      {% for product in new_arrivals %}
+        <div class="col-6 col-md-4 col-lg-3">{% include "partials/product_card.html" %}</div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Best Sellers -->
+<section class="py-4 bg-light-subtle">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title"><i class="bi bi-award-fill text-primary me-2"></i>Best Sellers</h2>
+        <p class="text-muted mb-0">Our most popular products</p>
+      </div>
+    </div>
+    <div class="row g-3 mt-1">
+      {% for product in bestsellers %}
+        <div class="col-6 col-md-4 col-lg-3">{% include "partials/product_card.html" %}</div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Customer Reviews -->
+<section class="py-4">
+  <div class="container">
+    <h2 class="section-title text-center mb-4">What Our Customers Say</h2>
+    <div class="row g-3 mt-1">
+      {% for review in reviews %}
+        <div class="col-md-4">
+          <div class="review-card card h-100">
+            <div class="card-body">
+              <div class="rating-stars mb-2">
+                {% for i in range(5) %}
+                  <i class="bi bi-star{% if i < review.rating %}-fill{% endif %} text-warning"></i>
+                {% endfor %}
+              </div>
+              <p class="card-text">"{{ review.comment }}"</p>
+              <div class="d-flex align-items-center gap-2 mt-3">
+                <img src="https://ui-avatars.com/api/?name={{ review.user.name.replace(' ', '+') }}&background=131921&color=fff" class="avatar-sm" alt="">
+                <div>
+                  <strong>{{ review.user.name }}</strong><br>
+                  <small class="text-muted">{{ review.created_at.strftime('%d %b, %Y') }}</small>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let heroIndex = 0;
+const heroSlides = document.querySelectorAll('.hero-slide');
+const heroDots = document.querySelectorAll('.hero-dot');
+
+function showHero(idx) {
+  heroSlides.forEach((s, i) => {
+    s.style.display = i === idx ? 'block' : 'none';
+    s.classList.toggle('active', i === idx);
+  });
+  heroDots.forEach((d, i) => d.classList.toggle('active', i === idx));
+  heroIndex = idx;
+}
+function heroSlide(dir) {
+  let next = heroIndex + dir;
+  if (next >= heroSlides.length) next = 0;
+  if (next < 0) next = heroSlides.length - 1;
+  showHero(next);
+}
+function heroGoTo(idx) { showHero(idx); }
+setInterval(() => heroSlide(1), 5000);
+
+// Deal countdown
+let dealSecs = 12 * 3600 + 45 * 60 + 30;
+function updateDeal() {
+  const h = Math.floor(dealSecs / 3600);
+  const m = Math.floor((dealSecs % 3600) / 60);
+  const s = dealSecs % 60;
+  document.getElementById('dealH').textContent = String(h).padStart(2, '0');
+  document.getElementById('dealM').textContent = String(m).padStart(2, '0');
+  document.getElementById('dealS').textContent = String(s).padStart(2, '0');
+  if (dealSecs > 0) dealSecs--;
+}
+setInterval(updateDeal, 1000);
+updateDeal();
+</script>
+{% endblock %}

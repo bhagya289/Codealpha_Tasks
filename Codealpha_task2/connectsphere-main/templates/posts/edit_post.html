@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Post - ConnectSphere{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-6">
+    <div class="card-custom p-4 p-md-5">
+      <h4 class="fw-bold text-body mb-4"><i class="bi bi-pencil-square text-primary me-2"></i> Edit Post</h4>
+
+      <form method="POST">
+        {% csrf_token %}
+        <div class="mb-3">
+          <label class="form-label small fw-bold">Post Content</label>
+          {{ form.content }}
+        </div>
+
+        <div class="form-check mb-4">
+          {{ form.is_draft }}
+          <label class="form-check-label text-muted small" for="{{ form.is_draft.id_for_label }}">Save as draft</label>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2">
+          <a href="{% url 'posts:post_detail' pk=post.id %}" class="btn btn-outline-secondary rounded-pill px-4">Cancel</a>
+          <button type="submit" class="btn btn-primary rounded-pill px-5 font-weight-bold">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
